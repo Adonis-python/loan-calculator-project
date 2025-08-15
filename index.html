@@ -94,15 +94,47 @@
       <button type="button" onclick="reset()">重置輸入</button>
     </div>
   </form>
-  <div id="result" style="margin-top: 20px;"></div>
+  <div id="result" style="margin-top: 20px;">
+    <p>
+    <h1>貸款金額:1,000,000元<br>
+      總利息支出:458,650元<br>
+      總金額:1,458,650元
+    </h1>
+    </p>
+  </div>
+
+  <table id="resultTable">
+    <thead>
+      <tr>
+        <th>期別</th>
+        <th>攤還本金</th>
+        <th>攤還利息</th>
+        <th>月付金</th>
+        <th>貸款餘額</th>
+      </tr>
+    </thead>
+    <tbody>
+
+
+
+    </tbody>
+
+  </table>
+
+
+
+
+
 
   <script>
     const principalEl = document.querySelector("#principal");
     const rateEl = document.querySelector("#rate");
     const timepalEl = document.querySelector("#time");
     const calcEl = document.querySelector("#calc");
+    const resultEl = document.querySelector("#result");
+    const resultTableEl = document.querySelector("#resultTable tbody");
 
-    console.log(principalEl, rateEl, timepalEl, calcEl);
+    console.log(principalEl, rateEl, timepalEl, calcEl, resultTableEl);
 
     // 建立一個function可以reset儲存格
     function reset() {
@@ -126,7 +158,7 @@
 
       // 1. 計算每個月應還本金
       let month_pay = Math.round(principal / months);
-
+      let tempHtml = "";
       // 2.計算每個月利息
       for (let i = 0; i < months; i++) {
         // 計算利息
@@ -135,16 +167,21 @@
         let months_pay = month_pay + interest;
         // // 本金減去每個月月付金
         principal -= month_pay;
+
+        tempHtml += "<tr>";
         if (i == months - 1) {
-          console.log(i + 1, month_pay, interest, months_pay + principal, 0);
+
+          tempHtml += `<td>${i + 1}</td><td>${month_pay}</td><td>${interest}</td><td>${months_pay + principal}</td><td>${0}</td>`;
+
         } else {
-          console.log(i + 1, month_pay, interest, months_pay, principal);
+          tempHtml += `<td>${i + 1}</td><td>${month_pay}</td><td>${interest}</td><td>${months_pay + principal}</td><td>${principal}</td>`;
+
         }
 
-
+        tempHtml += "</tr>";
       }
-
-      console.log(principal, rate, time, months, month_rate, month_pay);
+      resultTableEl.innerHTML += tempHtml;
+      // console.log(principal, rate, time, months, month_rate, month_pay);
 
 
 
