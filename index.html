@@ -73,6 +73,26 @@
     thead {
       background-color: #f2f2f2;
     }
+
+    #tableComtainer {
+      max-height: 600px;
+      overflow-y: auto;
+      border: 0.02px solid black;
+      width: 60%;
+      margin: 0 auto;
+    }
+
+    @media screen and (max-width: 1020px) {
+      #tableComtainer {
+        width: 80%;
+      }
+    }
+
+    @media screen and (max-width: 600px) {
+      #tableComtainer {
+        width: 100%;
+      }
+    }
   </style>
 </head>
 
@@ -81,43 +101,38 @@
 
   <form action="">
     <label for="principal">本金 (元):</label>
-    <input type="number" id="principal" name="principal" value="1000000" required>
+    <input type="number" id="principal" name="principal" placeholder="1000000" required>
     <br>
     <label for="rate">年利率 (%):</label>
-    <input type="number" id="rate" name="rate" step="0.01" value="2.5" required>
+    <input type="number" id="rate" name="rate" step="0.01" placeholder="2.5" required>
     <br>
     <label for="time">貸款期限 (年):</label>
-    <input type="number" id="time" name="time" value="20" required>
+    <input type="number" id="time" name="time" placeholder="20" required>
     <br>
     <div class="buttons">
       <button type="button" id="calc">計算利息</button>
-      <button type="button" onclick="reset()">重置輸入</button>
+      <button type="button" onclick="reset_input()">重置輸入</button>
     </div>
   </form>
   <div id="result" style="margin-top: 20px;">
-    <p>
-    <h1>貸款金額:1,000,000元<br>
-      總利息支出:458,650元<br>
-      總金額:1,458,650元
-    </h1>
-    </p>
+
+  </div>
+  <div id="tableComtainer">
+    <table id="resultTable">
+      <thead>
+        <tr>
+          <th>期別</th>
+          <th>攤還本金</th>
+          <th>攤還利息</th>
+          <th>月付金</th>
+          <th>貸款餘額</th>
+        </tr>
+      </thead>
+      <tbody>
   </div>
 
-  <table id="resultTable">
-    <thead>
-      <tr>
-        <th>期別</th>
-        <th>攤還本金</th>
-        <th>攤還利息</th>
-        <th>月付金</th>
-        <th>貸款餘額</th>
-      </tr>
-    </thead>
-    <tbody>
 
-
-
-    </tbody>
+  </tbody>
 
   </table>
 
@@ -129,18 +144,20 @@
   <script>
     const principalEl = document.querySelector("#principal");
     const rateEl = document.querySelector("#rate");
-    const timepalEl = document.querySelector("#time");
+    const timeEl = document.querySelector("#time");
     const calcEl = document.querySelector("#calc");
     const resultEl = document.querySelector("#result");
     const resultTableEl = document.querySelector("#resultTable tbody");
 
-    console.log(principalEl, rateEl, timepalEl, calcEl, resultTableEl);
+    console.log(principalEl, rateEl, timeEl, calcEl, resultTableEl);
 
     // 建立一個function可以reset儲存格
-    function reset() {
-      principalEl.innerHTML = "";
-      rateEl.innerHTML = "";
-      timepalEl.innerHTML = "";
+    function reset_input() {
+      principalEl.value = "";
+      rateEl.value = "";
+      timeEl.value = "";
+      resultEl.innerHTML = "";
+      resultTableEl.innerHTML = "";
     }
 
     calcEl.addEventListener("click", () => {
@@ -148,7 +165,7 @@
 
       let principal = principalEl.value;
       let rate = rateEl.value;
-      let time = timepalEl.value;
+      let time = timeEl.value;
 
       // 總還款月數
       let months = time * 12;
@@ -159,10 +176,12 @@
       // 1. 計算每個月應還本金
       let month_pay = Math.round(principal / months);
       let tempHtml = "";
+      let total_interest = 0;
       // 2.計算每個月利息
       for (let i = 0; i < months; i++) {
         // 計算利息
         let interest = Math.round(principal * month_rate);
+        total_interest += interest;
         // 每月應還(本金+利息),剩餘貸款
         let months_pay = month_pay + interest;
         // // 本金減去每個月月付金
@@ -180,16 +199,12 @@
 
         tempHtml += "</tr>";
       }
+
+      resultEl.innerHTML = `<h1>貸款金額:${(Number(principalEl.value)).toLocaleString()}元 總利息支出:${total_interest.toLocaleString()}元 總金額:${(Number(principalEl.value) + total_interest).toLocaleString()}元    </h1>`
       resultTableEl.innerHTML += tempHtml;
       // console.log(principal, rate, time, months, month_rate, month_pay);
 
-
-
-
-
     });
-
-
 
 
   </script>
